@@ -1,0 +1,6 @@
+# @aico/dsh-doc-find bundle layer.
+# Client-only plugin: the node half is an inert placeholder (no services),
+# the browser half adds a find bar to the right Sidebar's document preview.
+- insert:
+    - id: '@aico/dsh-doc-find'
+      name: '@aico/dsh-doc-find'

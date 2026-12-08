@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Find in Document",
+    "description": "Find inside the right-side document preview: Ctrl+F opens the bar while the document has focus, highlights every match, jumps between them and auto-loads paged text"
+  }
+}

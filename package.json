@@ -1,0 +1,47 @@
+{
+  "name": "@aico/dsh-doc-find",
+  "version": "0.1.0",
+  "description": "在 DSH 右侧文档预览里查找内容：焦点在文档内时 Ctrl+F 直接打开查找栏，高亮全部命中、上下跳转、自动加载后续分页。",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "locale",
+    "assets",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "icon": "assets/icon.svg",
+  "engines": {
+    "dsh": ">=0.2.2-rc.1"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1-rc.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "license": "MIT",
+  "keywords": [
+    "aico",
+    "dsh-plugin",
+    "deepseek-harness",
+    "find",
+    "search",
+    "document-preview"
+  ]
+}
