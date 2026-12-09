@@ -58,6 +58,13 @@ const markers = {
   patched: "window.__dshHtmlFind",
 };
 
+// An already-patched file no longer contains the original anchors, so this
+// check has to come before the anchor validation.
+if (source.includes(markers.patched)) {
+  console.log("already patched");
+  process.exit(0);
+}
+
 for (const [name, marker] of Object.entries(markers)) {
   if (name === "patched") continue;
   const count = source.split(marker).length - 1;
@@ -65,11 +72,6 @@ for (const [name, marker] of Object.entries(markers)) {
     console.error(`expected exactly one "${name}" anchor, found ${count}; aborting`);
     process.exit(1);
   }
-}
-
-if (source.includes(markers.patched)) {
-  console.log("already patched");
-  process.exit(0);
 }
 
 const inject =
