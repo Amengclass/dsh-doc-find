@@ -15,6 +15,7 @@
     "lib",
     "locale",
     "assets",
+    "tools",
     "cordis.patch.yml",
     "README.md",
     "LICENSE"
