@@ -15,7 +15,6 @@
     "lib",
     "locale",
     "assets",
-    "tools",
     "cordis.patch.yml",
     "README.md",
     "LICENSE"
@@ -33,7 +32,13 @@
     },
     "client": {
       "platform": "web",
-      "inject": []
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-documentpreview",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-api-remotes",
+        "@deepseek-ai/dsh-api-workspace-files"
+      ]
     }
   },
   "license": "MIT",
