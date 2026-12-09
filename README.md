@@ -30,7 +30,10 @@ dsh 的右侧 Sidebar 文档预览(`@deepseek-ai/dsh-client-ui-sidebar-documentp
 | --- | --- |
 | Markdown / 纯文本 / 代码 | 完整支持(含分页自动加载) |
 | PDF | 仅搜索当前已渲染页面的文字层(懒加载的页未渲染前搜不到) |
-| Excel / HTML / 图片 | 不适用(单元格/iframe/图片没有可搜索的文本节点) |
+| HTML(渲染模式) | 插件**不接管** `Ctrl+F`:dsh 把渲染结果放在 `sandbox` iframe 里(不开放 same-origin),父页面按设计读不到 iframe 文本。此时 `Ctrl+F` 交给浏览器,浏览器自带的页内查找可以搜到 iframe 里的渲染文字;头部放大镜按钮也会隐藏。切到「打开方式 → 代码 / 纯文本」即可用插件查找 |
+| Excel / 图片 | 不适用(单元格/图片没有可搜索的文本节点),同样不接管 `Ctrl+F`、不显示按钮 |
+
+只对**当前文档在宿主 DOM 里有可搜索文本**的预览接管快捷键:HTML 渲染、图片、空文件等情况一律放行给浏览器,避免弹出一个搜不到内容的查找栏。
 
 ## 安装
 
@@ -63,13 +66,15 @@ dsh plugin --profile web add .\aico-dsh-doc-find-0.1.0.tgz
 4. `Enter` / `Shift+Enter` 在命中间跳转,视图自动滚动;`Esc` 关闭并清除高亮;
 5. 把焦点放到聊天输入框(或点左侧栏),按 `Ctrl+F` → 出现的是浏览器自带的页内查找,插件查找栏不打开(验证没有全局劫持);
 6. 点放大镜 → 同样打开插件查找栏。若想要"焦点不在文档时也能用键盘打开",在快捷键设置里给「在文档中查找」(`sidebar.document.find`)指定一个全局组合,提示会变成 `Ctrl+F / 你的组合`;
-7. 打开一个长文本文件,搜索只在后面分页出现的词 → 计数区短暂显示“正在加载更多内容…”,随后定位到命中。
+7. 打开一个长文本文件,搜索只在后面分页出现的词 → 计数区短暂显示“正在加载更多内容…”,随后定位到命中;
+8. 打开一个 `.html` 文件(默认「HTML」渲染)→ 头部不显示放大镜,按 `Ctrl+F` 出现的是浏览器查找(可以定位 iframe 里的渲染文字);用「打开方式」切到「代码」→ 放大镜出现,`Ctrl+F` 恢复插件查找。若切换前查找栏是打开的,切到 HTML 会自动收起。
 
 ## 实现要点
 
 - 注册位置:`sidebar.right.tab.document.actions`(预览头部动作槽,owner prop 为 `absolutePath`);
 - 查找范围:`[data-textpreview-body]` 内的 `[data-document-markdown]`,没有 Markdown 根时用 body 本身;
-- 上下文 `Ctrl+F` 由插件在 `document` 捕获阶段监听 `keydown` 实现:只有“焦点/选区/最近点击落在可见预览内”时才 `preventDefault()` 并打开查找栏,其余情况不碰事件;选区和点击记忆保证点击正文(浏览器不把焦点给 div)后也能命中,焦点在输入框/可编辑区时一律放行;
+- 上下文 `Ctrl+F` 由插件在 `document` 捕获阶段监听 `keydown` 实现:只有“焦点/选区/最近点击落在**可搜索**的可见预览内”时才 `preventDefault()` 并打开查找栏,其余情况不碰事件;选区和点击记忆保证点击正文(浏览器不把焦点给 div)后也能命中,焦点在输入框/可编辑区时一律放行;
+- “可搜索”= `[data-textpreview-body]` 里(优先 `[data-document-markdown]`)当前有非空文本。HTML 渲染模式的内容在 sandbox iframe 里、父页面读不到,因此被判定为不可搜索:不接管 `Ctrl+F`、不显示按钮,让浏览器页内查找接管;
 - 可选的全局入口走 `ctx.shortcuts.register`:命令 id `sidebar.document.find`,默认值留空(用户可在设置里自行绑定),`resolve()` 只在存在可见预览时返回 `{status:"handled"}`,否则 `{status:"pass"}`,事件原样传给浏览器/其他命令;
 - `ctx.shortcuts` 在注册时会**检查全部 6 个 `runtime:platform` profile**,任何两个命令在同一 profile 上默认键重叠都会抛错并让整个客户端启动失败。ui-workspace 的 `session.fork` 在桌面端是 `primary+alt+F`、Web 端是 `primary+shift+F`,所以"桌面和 Web 用同一个 2 修饰键组合"做不到;本插件因此不设默认键,只保留 `Ctrl+F` 的上下文接管,桌面/网页行为一致;
 - 预览根节点通过 `[data-textpreview-url]`、滚动容器通过 `data-textpreview-body` / `data-code-block-content` 定位;
